@@ -11,6 +11,7 @@ import qs.Common
 import qs.Widgets
 import qs.Modules.Plugins
 import qs.Services
+import qs.DCommon.Widgets
 import "strings.js" as Tr
 
 PluginComponent {
@@ -286,7 +287,7 @@ PluginComponent {
         Row {
             spacing: Theme.spacingXS
 
-            DankIcon {
+            DIcon {
                 anchors.verticalCenter: parent.verticalCenter
                 name: "currency_bitcoin"
                 size: Theme.fontSizeMedium + 2
@@ -306,7 +307,7 @@ PluginComponent {
         Column {
             spacing: 0
 
-            DankIcon {
+            DIcon {
                 anchors.horizontalCenter: parent.horizontalCenter
                 name: "currency_bitcoin"
                 size: Theme.fontSizeMedium
@@ -339,7 +340,7 @@ PluginComponent {
             showCloseButton: true
 
             headerActions: Component {
-                DankActionButton {
+                DActionButton {
                     visible: root.fensterMoeglich
                     iconName: "open_in_new"
                     buttonSize: 30
