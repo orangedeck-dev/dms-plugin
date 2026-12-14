@@ -165,6 +165,12 @@ Item {
     Settings {
         id: gemerkt
 
+        // The app names itself (organization "orangedeck"); inside DMS nothing
+        // does, and QSettings without a name stores nothing. There it gets a
+        // file of its own, apart from the app's, so neither writes over the other.
+        location: Qt.application.organization
+            ? ""
+            : StandardPaths.writableLocation(StandardPaths.GenericConfigLocation) + "/orangedeck/dms-plugin.conf"
         category: "minerPool"
         property string zuordnungJson: "{}"
     }
@@ -459,7 +465,9 @@ Item {
         }
         if (bis === Infinity)
             bis = bisGehalten;
-        if (reihen.length < 1 || !(bis - von >= 60))
+        // two polls (5 s each) in common are enough; with 60 s the chart
+        // stayed empty for most of the first minute after the start
+        if (reihen.length < 1 || !(bis - von >= 10))
             return ({});
         var n = 120, zeit = [], summe = [];
         var pos = reihen.map(function () {
@@ -675,9 +683,12 @@ Item {
     Rectangle {
         id: openBtn
 
+        // Left, mirroring the "i" on the right, so the page switcher between
+        // them stays centered. Next to the "i" it pushed the switcher off
+        // center or ran under it (Galaxy, 18.11.2026).
         anchors.top: parent.top
-        anchors.right: parent.right
-        anchors.rightMargin: root.actionsRight + info.buttonWidth + root.scaleUnit * 0.4
+        anchors.left: parent.left
+        anchors.leftMargin: root.actionsRight
         visible: root.showActions && root.webUrl !== "" && root.paneNow === "device"
         width: info.buttonWidth
         height: width
@@ -732,9 +743,19 @@ Item {
     TileGoggles {
         id: umschalter
 
+        // The round buttons: "i" on the right, the arrow to the miner's web
+        // page on the left. Reserved on every page, not only on "Device"
+        // where the arrow shows, so the switcher does not jump.
+        readonly property real linksFrei: root.showActions && root.webUrl !== ""
+            ? root.actionsRight + info.buttonWidth + root.scaleUnit * 0.4 : 0
+        readonly property real rechtsFrei: parent.width
+            - (root.showActions ? root.actionsRight + info.buttonWidth + root.scaleUnit * 0.4 : 0)
+
         visible: root.zweiSeiten
         anchors.top: parent.top
-        anchors.horizontalCenter: parent.horizontalCenter
+        // Centered between the buttons. Only if it does not fit there (a
+        // narrow window with large type) it gives way, to the right first.
+        x: Math.max(linksFrei, Math.min((parent.width - width) / 2, rechtsFrei - width))
         width: umschalter.schalterBreite
         modes: root.seiten.map(function (k) {
             return { "k": k, "l": Tr.t(k === "device" ? "miner.paneDevice"
